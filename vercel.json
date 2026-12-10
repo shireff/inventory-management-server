@@ -2,26 +2,22 @@
   "version": 2,
   "builds": [
     {
-      "src": "dist/index.js",
+      "src": "dist/src/index.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/api-docs/(.*)",
-      "dest": "dist/index.js"
+      "dest": "dist/src/index.js"
     },
     {
       "src": "/swagger.json",
-      "dest": "dist/index.js"
+      "dest": "dist/src/index.js"
     },
     {
       "src": "/(.*)",
-      "dest": "dist/index.js"
+      "dest": "dist/src/index.js"
     }
-  ],
-  "env": {
-    "DATABASE_URL": "postgresql://postgres:OhCWaWnLjBLthiRawQiaGaMoNXwoqikG@monorail.proxy.rlwy.net:46020/railway",
-    "MONGO_URL": "mongodb+srv://shireffn369:shireffnady@cluster0.qkehe.mongodb.net/inventory-erp?retryWrites=true&w=majority"
-  }
+  ]
 }
