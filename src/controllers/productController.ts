@@ -1,4 +1,5 @@
 import { Request, RequestHandler, Response } from "express";
+import mongoose from "mongoose";
 import { Products } from "../models/Products";
 
 export const getProducts: RequestHandler = async (req, res): Promise<void> => {
@@ -27,11 +28,9 @@ export const createProduct: RequestHandler = async (
   try {
     const { productId, name, price, rating, stockQuantity } = req.body;
     const missingFields = [];
-    if (!productId) missingFields.push("Product ID");
     if (!name) missingFields.push("Product name");
-    if (!price) missingFields.push("Product price");
-    if (!rating) missingFields.push("Product rating");
-    if (!stockQuantity) missingFields.push("Stock quantity");
+    if (typeof price !== "number") missingFields.push("Product price");
+    if (typeof stockQuantity !== "number") missingFields.push("Stock quantity");
 
     if (missingFields.length > 0) {
       res
@@ -40,8 +39,13 @@ export const createProduct: RequestHandler = async (
       return;
     }
 
+    // The schema keys documents by a string _id, so a product created through
+    // the API gets its id here instead of requiring the caller to invent one.
+    const id = productId || new mongoose.Types.ObjectId().toString();
+
     const newProduct = new Products({
-      productId,
+      _id: id,
+      productId: id,
       name,
       price,
       rating,
