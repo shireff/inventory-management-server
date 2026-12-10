@@ -24,6 +24,25 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cors());
 
+const connectDatabase = async () => {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGO_URL) {
+    throw new Error("MONGO_URL must be defined");
+  }
+  await mongoose.connect(process.env.MONGO_URL);
+  console.log("Connected to MongoDB via Mongoose");
+};
+
+// Serverless functions must connect before handling a request.
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 setupSwagger(app);
 
 app.use("/dashboard", dashboardRoutes);
@@ -31,25 +50,20 @@ app.use("/products", productsRoutes);
 app.use("/users", usersRoutes);
 app.use("/expenses", expenseRoutes);
 
-
 const PORT = process.env.PORT || 3001;
 
+// Vercel imports this module and expects a handler, so export the app.
+export default app;
 
-const startServer = async () => {
-  try {
-    if (!process.env.MONGO_URL) {
-      throw new Error("MONGO_URL must be defined");
-    }
-    await mongoose.connect(process.env.MONGO_URL);
-    console.log("Connected to MongoDB via Mongoose");
-
-    app.listen(PORT, () =>
-      console.log(`Server running on : http://localhost:${PORT}`)
-    );
-  } catch (error) {
-    console.error("Failed to start server:", error);
-    process.exit(1);
-  }
-};
-
-startServer();
+if (!process.env.VERCEL) {
+  connectDatabase()
+    .then(() => {
+      app.listen(PORT, () =>
+        console.log(`Server running on : http://localhost:${PORT}`)
+      );
+    })
+    .catch((error) => {
+      console.error("Failed to start server:", error);
+      process.exit(1);
+    });
+}
