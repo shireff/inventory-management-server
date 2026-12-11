@@ -133,10 +133,6 @@ const options = {
         url: "/",
         description: "Current deployment",
       },
-      {
-        url: `http://localhost:${process.env.PORT || 3001}`,
-        description: "Development Server",
-      },
     ],
   },
   apis: [
