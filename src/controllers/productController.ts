@@ -1,6 +1,7 @@
 import { Request, RequestHandler, Response } from "express";
 import mongoose from "mongoose";
 import { Products } from "../models/Products";
+import { imageFor, withProductImage } from "../utils/productImage";
 
 export const getProducts: RequestHandler = async (req, res): Promise<void> => {
   try {
@@ -14,7 +15,9 @@ export const getProducts: RequestHandler = async (req, res): Promise<void> => {
       return;
     }
 
-    res.status(200).json(products);
+    res
+      .status(200)
+      .json(products.map((product) => withProductImage(product.toObject())));
   } catch (error) {
     console.log("Error From Get Products controller", error);
     res.status(500).json({ error: "Internal Server Error" });
@@ -26,7 +29,7 @@ export const createProduct: RequestHandler = async (
   res
 ): Promise<void> => {
   try {
-    const { productId, name, price, rating, stockQuantity } = req.body;
+    const { productId, name, price, rating, stockQuantity, image } = req.body;
     const missingFields = [];
     if (!name) missingFields.push("Product name");
     if (typeof price !== "number") missingFields.push("Product price");
@@ -50,6 +53,7 @@ export const createProduct: RequestHandler = async (
       price,
       rating,
       stockQuantity,
+      image: image || imageFor(name),
     });
 
     await newProduct.save();

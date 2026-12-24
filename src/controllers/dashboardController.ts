@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Products } from "../models/Products";
+import { withProductImage } from "../utils/productImage";
 import {
   SalesSummary,
   PurchaseSummary,
@@ -9,9 +10,13 @@ import {
 
 export const getDashboardMetrics = async (req: Request, res: Response) => {
   try {
-    const popularProducts = await Products.find()
+    const popularProductsRaw = await Products.find()
       .sort({ stockQuantity: -1 })
       .limit(15);
+
+    const popularProducts = popularProductsRaw.map((product) =>
+      withProductImage(product.toObject())
+    );
 
     const salesSummary = await SalesSummary.find().sort({ date: -1 }).limit(5);
 

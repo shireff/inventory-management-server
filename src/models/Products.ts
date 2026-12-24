@@ -7,6 +7,7 @@ export interface IProduct {
   price: number;
   rating?: number;
   stockQuantity: number;
+  image?: string;
 }
 
 const ProductsSchema = new Schema<IProduct>({
@@ -16,6 +17,7 @@ const ProductsSchema = new Schema<IProduct>({
   price: { type: Number, required: true },
   rating: { type: Number },
   stockQuantity: { type: Number, required: true },
+  image: { type: String },
 });
 
 export const Products = mongoose.model<IProduct>("Products", ProductsSchema);
