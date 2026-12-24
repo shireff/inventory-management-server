@@ -1,7 +1,7 @@
 import { Request, RequestHandler, Response } from "express";
 import mongoose from "mongoose";
 import { Products } from "../models/Products";
-import { imageFor, withProductImage } from "../utils/productImage";
+import { withProductImage } from "../utils/productImage";
 
 export const getProducts: RequestHandler = async (req, res): Promise<void> => {
   try {
@@ -53,7 +53,7 @@ export const createProduct: RequestHandler = async (
       price,
       rating,
       stockQuantity,
-      image: image || imageFor(name),
+      image,
     });
 
     await newProduct.save();
