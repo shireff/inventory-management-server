@@ -8,6 +8,7 @@ import dashboardRoutes from "./routes/dashboardRoutes";
 import productsRoutes from "./routes/productsRoutes";
 import usersRoutes from "./routes/userRoutes";
 import expenseRoutes from "./routes/expenseRoutes";
+import settingsRoutes from "./routes/settingsRoutes";
 import setupSwagger from "./swagger";
 import mongoose from "mongoose";
 
@@ -49,6 +50,7 @@ app.use("/dashboard", dashboardRoutes);
 app.use("/products", productsRoutes);
 app.use("/users", usersRoutes);
 app.use("/expenses", expenseRoutes);
+app.use("/settings", settingsRoutes);
 
 const PORT = process.env.PORT || 3001;
 
